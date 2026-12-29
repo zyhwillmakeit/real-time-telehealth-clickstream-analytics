@@ -1,0 +1,4 @@
+# Optional: runs tests/test_silver_events.py on a real local Spark + Delta (Java 17/21).
+# Databricks supplies its own Spark; never install these on a cluster.
+pyspark==4.0.1
+delta-spark==4.0.0

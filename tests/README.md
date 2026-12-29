@@ -13,3 +13,5 @@ Later days add integration, reconciliation, schema-evolution, failure-recovery, 
 `test_delivery.py` checks Avro round trips, duplicate identity, corruption, customer remapping, Registry requests and acknowledgement failures with offline fakes.
 
 `test_bronze.py` checks configuration boundaries, JAAS escaping, missing/duplicate Kafka coordinates and producer-report integrity. It does not simulate or certify Spark/Delta runtime recovery.
+
+`test_silver_events.py` runs the Step 9 stream on real local Spark and Delta. It needs `requirements-spark-test.txt` and Java 17/21, and is skipped otherwise.

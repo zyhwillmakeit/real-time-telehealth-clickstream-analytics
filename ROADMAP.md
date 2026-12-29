@@ -19,6 +19,7 @@ Assumption: one developer, 4–5 hours per day. Each step ends with a reviewable
 - [ ] **Step 8:** Implement parsing, structural and business validation, validated delivery output, and multi-reason quarantine records.
   Local implementation and offline tests complete; Databricks UDF/Delta and live routing acceptance pending. See [action guide](docs/08-validation.md).
 - [ ] **Step 9:** Implement the 30-minute watermark, event-ID deduplication, and durable insert-only event merge.
+  Implementation and local Spark/Delta tests complete; Databricks acceptance pending. See [Step 9](docs/09-deduplication.md).
 - [ ] **Step 10:** Test controlled arrival order around the watermark and create the first reconciliation comparison.
 - [ ] **Step 11:** Implement complete customer snapshot validation, Type 1 merge, tombstones, and 30-minute scheduling.
 - [ ] **Step 12:** Implement versioned left enrichment with anonymous and `customer_not_found` outcomes.

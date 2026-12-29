@@ -6,28 +6,28 @@ import os
 from collections import Counter
 from pathlib import Path
 
-from generator.customer_data import read_customer_csv, sha256_file
-from generator.delivery import encode_delivery, plan_deliveries
-from generator.kafka_delivery import (
+from telehealth.contracts import load_contract
+from telehealth.simulator.customer_data import read_customer_csv, sha256_file
+from telehealth.simulator.delivery import encode_delivery, plan_deliveries
+from telehealth.simulator.kafka_delivery import (
     kafka_config,
     make_producer,
     register_schema,
     send_records,
 )
-from scripts.validate_contracts import load_contract
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=ROOT / "data/day-05/events.jsonl")
+    parser.add_argument("--input", type=Path, default=ROOT / "data/journeys/events.jsonl")
     parser.add_argument(
         "--customers",
         type=Path,
-        default=ROOT / "evidence/day-04/customer_snapshot_v1.csv",
+        default=ROOT / "evidence/customer-snapshot/customer_snapshot_v1.csv",
     )
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "data/day-06")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "data/deliveries")
     parser.add_argument("--seed", type=int, default=6)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--topic")

@@ -1,4 +1,3 @@
 # Dashboards
 
-I will add exported definitions and reviewed screenshots for the journey analytics and platform-health dashboards. (#20-21)
-
+Planned: exported definitions and reviewed screenshots for the journey analytics and platform-health dashboards. See milestone M4 in the [roadmap](../ROADMAP.md).

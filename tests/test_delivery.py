@@ -4,9 +4,13 @@ from io import BytesIO
 import pytest
 from fastavro import schemaless_reader
 
-from generator.delivery import encode_delivery, partition_key, plan_deliveries
-from generator.kafka_delivery import send_records
-from scripts.validate_contracts import VALID_FIXTURES, load_contract, load_json
+from telehealth.contracts import VALID_FIXTURES, load_contract, load_json
+from telehealth.simulator.delivery import (
+    encode_delivery,
+    partition_key,
+    plan_deliveries,
+)
+from telehealth.simulator.kafka_delivery import send_records
 
 
 def inputs():
@@ -108,7 +112,7 @@ def test_invalid_rates():
 
 
 def test_registry_registration_uses_subject_policy_and_returned_id(monkeypatch):
-    from generator.kafka_delivery import register_schema
+    from telehealth.simulator.kafka_delivery import register_schema
 
     calls = []
 
@@ -133,7 +137,7 @@ def test_registry_registration_uses_subject_policy_and_returned_id(monkeypatch):
             calls.append((url, kwargs))
             return Response()
 
-    monkeypatch.setattr("generator.kafka_delivery.requests.Session", Session)
+    monkeypatch.setattr("telehealth.simulator.kafka_delivery.requests.Session", Session)
     env = {
         "SCHEMA_REGISTRY_URL": "https://registry.example",
         "SCHEMA_REGISTRY_API_KEY": "test",

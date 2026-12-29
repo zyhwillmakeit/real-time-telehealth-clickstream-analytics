@@ -9,8 +9,8 @@ import pytest
 pytest.importorskip("pyspark")
 delta = pytest.importorskip("delta")
 
-from pipelines import silver_events
-from scripts.validate_contracts import VALID_FIXTURES, load_json
+from telehealth.contracts import VALID_FIXTURES, load_json
+from telehealth.streaming import silver_events
 
 BASE = datetime(2026, 9, 10, 15, 0, tzinfo=timezone.utc)
 SOURCE_DDL = """raw_record_id STRING, schema_id BIGINT, rule_version STRING, route STRING,

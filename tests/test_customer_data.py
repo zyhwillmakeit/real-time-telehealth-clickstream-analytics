@@ -4,7 +4,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
-from generator.customer_data import (
+from telehealth.simulator.customer_data import (
     ACCOUNT_STATUSES,
     ACQUISITION_CHANNELS,
     MEMBERSHIP_PLANS,
@@ -16,12 +16,17 @@ from generator.customer_data import (
     validate_customers,
     write_customer_csv,
 )
-from generator.customer_postgres import postgres_config
+from telehealth.simulator.customer_postgres import DDL_PATH, postgres_config
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SNAPSHOT_PATH = PROJECT_ROOT / "evidence" / "day-04" / "customer_snapshot_v1.csv"
+SNAPSHOT_PATH = (
+    PROJECT_ROOT / "evidence" / "customer-snapshot" / "customer_snapshot_v1.csv"
+)
 MANIFEST_PATH = (
-    PROJECT_ROOT / "evidence" / "day-04" / "customer_snapshot_v1.manifest.json"
+    PROJECT_ROOT
+    / "evidence"
+    / "customer-snapshot"
+    / "customer_snapshot_v1.manifest.json"
 )
 SNAPSHOT_AT = datetime(2026, 9, 10, 23, 59, 59, tzinfo=timezone.utc)
 
@@ -137,3 +142,7 @@ def test_postgres_configuration_errors_name_keys_without_values() -> None:
     assert "POSTGRES_USER" in message
     assert "db.internal" not in message
     assert "secret-value" not in message
+
+
+def test_postgres_loader_points_at_the_checked_in_ddl() -> None:
+    assert "customer_master" in DDL_PATH.read_text(encoding="utf-8")

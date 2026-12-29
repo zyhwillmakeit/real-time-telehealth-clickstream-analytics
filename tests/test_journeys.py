@@ -3,9 +3,9 @@ from datetime import timedelta
 
 import pytest
 
-from generator.customer_data import generate_customers, parse_utc_timestamp
-from generator.journeys import generate_journeys
-from scripts.validate_contracts import load_contract, validate_event
+from telehealth.contracts import load_contract, validate_event
+from telehealth.simulator.customer_data import generate_customers, parse_utc_timestamp
+from telehealth.simulator.journeys import generate_journeys
 
 START = parse_utc_timestamp("2026-09-12T00:00:00Z")
 

@@ -1,12 +1,16 @@
-"""Generate Day 5 JSONL events and expected results; no network access."""
+"""Generate JSONL events and expected results; no network access."""
 
 import argparse
 import json
 from pathlib import Path
 
-from generator.customer_data import parse_utc_timestamp, read_customer_csv, sha256_file
-from generator.journeys import generate_journeys
-from scripts.validate_contracts import load_contract, validate_event
+from telehealth.contracts import load_contract, validate_event
+from telehealth.simulator.customer_data import (
+    parse_utc_timestamp,
+    read_customer_csv,
+    sha256_file,
+)
+from telehealth.simulator.journeys import generate_journeys
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,9 +20,9 @@ def main():
     parser.add_argument(
         "--customers",
         type=Path,
-        default=ROOT / "evidence/day-04/customer_snapshot_v1.csv",
+        default=ROOT / "evidence/customer-snapshot/customer_snapshot_v1.csv",
     )
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "data/day-05")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "data/journeys")
     parser.add_argument("--count", type=int, default=700)
     parser.add_argument("--seed", type=int, default=20260912)
     parser.add_argument("--start-at", default="2026-09-12T00:00:00Z")

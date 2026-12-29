@@ -133,5 +133,5 @@ The dashboard displays `mart_as_of`, `customer_snapshot_at`, and last refresh ti
 - Kafka identities are separated by production and consumption needs.
 - Streaming code writes Bronze and Silver; dbt writes Gold; dashboards read published views.
 - Secrets are injected through managed secret storage or environment variables and never committed.
-- The selected runtime and connector versions are locked after Day 2 connectivity tests.
+- The selected runtime and connector versions are locked after the environment connectivity tests.
 

@@ -81,48 +81,78 @@ These are targets to validate, not claimed results.
 | Failure recovery | Resume and catch up within 10 minutes in the controlled test |
 | Eventual completeness | Reconciled output matches the generator manifest |
 
-See [Metric contracts](docs/metrics.md) for formulas, the [V1 data contract](docs/data-contract.md) for event and customer-source rules, [deterministic customer data](docs/customer-data.md) for source fixtures and update behavior, and [project scope](docs/project-scope.md) for assumptions and exclusions.
+See [Metric contracts](docs/metrics.md) for formulas, the [V1 data contract](docs/data-contract.md) for event and customer-source rules, [deterministic customer data](docs/guides/customer-data.md) for source fixtures and update behavior, and [project scope](docs/project-scope.md) for assumptions and exclusions.
 
-The Day 2 environment gate and redacted smoke-test instructions are in [Environment and connectivity](docs/day-02-environment.md).
+## Status
+
+| Capability | State |
+|---|---|
+| Event contracts, customer source and journey simulator | Complete |
+| Kafka to Bronze ingestion (S01) | Accepted on Databricks for normal stop and restart |
+| Validation and quarantine (S02) | Core acceptance passed on Databricks; three live checks pending |
+| Watermark, deduplication and unique events (S03) | Implemented and tested locally; Databricks acceptance pending |
+| Customer dimension, enrichment and reconciliation | Planned |
+| dbt facts, marts and dashboards | Planned |
+| Failure recovery, load tests and CI | Planned |
+
+Databricks results are owner-reported; the [evidence index](evidence/README.md) records the basis and limits of each one. The [roadmap](ROADMAP.md) lists the remaining work.
+
+## Getting started
+
+Requires Python 3.11.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.lock
+```
+
+Check the contracts and run the tests. No cloud account is needed:
+
+```bash
+python -m telehealth.contracts
+python -m pytest -q
+```
+
+Generate a deterministic journey dataset and plan its Kafka deliveries offline:
+
+```bash
+python -m scripts.generate_journeys
+python -m scripts.publish_events --output-dir data/deliveries-preview
+```
+
+The S03 tests run on a real local Spark and Delta. They are skipped unless you install `requirements-spark-test.txt` and have Java 17 or 21.
+
+To connect cloud services, copy `.env.example` to `.env` and follow [Environment and connectivity](docs/guides/environment.md).
 
 ## Repository layout
 
 ```text
-contracts/          Event schemas, business rules, and data contracts
-generator/          Stateful journey and customer-data simulation
-pipelines/          Streaming, batch, and shared transformations
-dbt_telehealth/     Facts, marts, tests, and dbt documentation
-jobs/               Databricks job configuration
-dashboards/          Exported dashboard definitions and screenshots
-tests/               Unit, integration, contract, and recovery scenarios
-docs/                Architecture, scope, metrics, and decisions
-evidence/            Reconciliation, performance, recovery, and demo evidence
+telehealth/          Shared Python package
+  contracts.py         Event contract loading and validation
+  simulator/           Customers, journeys, delivery faults and Kafka producer
+  streaming/           S01 ingestion, S02 validation, S03 unique events
+scripts/             Command-line entry points
+notebooks/           Databricks job runners and acceptance notebooks
+jobs/                Databricks job templates
+contracts/           Avro schema, business rules, fixtures and source DDL
+dbt_telehealth/      Facts, marts and dbt tests (planned)
+dashboards/          Dashboard exports (planned)
+tests/               Unit and local Spark tests
+docs/                Architecture, contracts, decisions and operating guides
+evidence/            Reviewed acceptance records and fixtures
 ```
 
-## Current acceptance status
+## Documentation
 
-- [x] Project scope and non-goals are explicit
-- [x] Target users and business questions are defined
-- [x] Architecture and component ownership are documented
-- [x] Metric grains, denominators, and observation windows are defined
-- [x] V1 event contracts, fixtures, validation rules, and customer DDL are executable
-- [x] A deterministic 10,000-customer source snapshot and update workflow are validated
-- [x] Thirty-day delivery plan has daily acceptance outputs
-- [x] Kafka-to-Bronze normal stop/restart acceptance passed with the same checkpoint (user-confirmed)
-- [x] Step 8 core classification and normal restart acceptance passed (user-confirmed)
-- [ ] Cloud services and end-to-end connectivity are verified
-- [ ] Streaming and batch pipelines are implemented
-- [ ] dbt models and dashboards are published
-- [ ] Reliability and performance targets are measured
+| Topic | Document |
+|---|---|
+| Design | [Architecture](docs/architecture.md), [decisions](docs/decisions.md), [scope](docs/project-scope.md) |
+| Definitions | [Data contract](docs/data-contract.md), [metric contracts](docs/metrics.md) |
+| Source data | [Customer data](docs/guides/customer-data.md), [journey simulation](docs/guides/journey-simulation.md), [Kafka delivery](docs/guides/kafka-delivery.md) |
+| Streaming | [Bronze ingestion](docs/guides/bronze-ingestion.md), [validation and quarantine](docs/guides/validation-and-quarantine.md), [event deduplication](docs/guides/event-deduplication.md) |
+| Acceptance | [Validation boundary test](docs/guides/validation-boundary-test.md), [notebooks](notebooks/README.md), [evidence](evidence/README.md) |
 
 ## Safety and privacy
 
 The project uses synthetic product-analytics data only. It contains no real patient, clinical, diagnosis, payment, or protected health information. `visit_completed` represents an observed product event in the simulation, not independently verified clinical care.
-
-Step 5 local journey simulation and reproduction: [guide](docs/day-05-journeys.md).
-
-Step 7 Kafka-to-Bronze normal stop/restart acceptance passed: 40 reported offsets matched, no missing or duplicate raw keys, and 30 → 50 table rows after the new batch. See the [runbook](docs/07-bronze.md) and [evidence index](evidence/day-07/README.md). Abnormal termination recovery remains a Day 23 task.
-
-Step 8 core decoding, validation and quarantine acceptance passed (user-confirmed): normal 50-row coverage/restart and an isolated six-delivery boundary test (4 valid, 2 quarantined; restart 6 → 6). See the [action guide](docs/08-validation.md), [acceptance notebook](notebooks/08_nagative_acceptance.ipynb), and [evidence record](evidence/step-08/acceptance.json). Additional live cases remain explicitly pending; Step 9 can begin.
-
-Step 9 watermark, event-ID deduplication and insert-only merge are implemented and pass local Spark/Delta tests; Databricks acceptance is pending. See the [guide](docs/09-deduplication.md).

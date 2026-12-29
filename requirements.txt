@@ -1,4 +1,4 @@
-# Day 2 tested top-level dependency set (Python 3.11).
+# Tested top-level dependency set (Python 3.11).
 # Install exact transitive versions with: pip install -r requirements.lock
 boto3==1.43.91
 confluent-kafka==2.15.0

@@ -4,14 +4,18 @@ from datetime import datetime
 
 import pytest
 
-from generator.delivery import encode_delivery
-from pipelines.event_validation import RegistryResolver, RegistryUnavailable, classify
-from pipelines.silver_validation import validate_names
-from scripts.validate_contracts import (
+from telehealth.contracts import (
     VALID_FIXTURES,
     load_contract,
     load_json,
     validate_event,
+)
+from telehealth.simulator.delivery import encode_delivery
+from telehealth.streaming.config import validate_names
+from telehealth.streaming.event_validation import (
+    RegistryResolver,
+    RegistryUnavailable,
+    classify,
 )
 
 

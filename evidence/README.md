@@ -1,14 +1,29 @@
 # Evidence
 
-Reviewed reconciliation, recovery, performance, freshness, cost, and final acceptance reports will be indexed here. Large raw logs and generated payloads are excluded from version control.
+Reviewed acceptance records and fixtures. Large raw logs and generated payloads are excluded from version control.
 
-- [`day-02/`](day-02/) records the local environment preparation and pending cloud-connectivity gate.
-- [`day-04/`](day-04/) contains the reviewed deterministic 10,000-customer V1 snapshot and manifest.
+| Area | Record | Basis |
+|---|---|---|
+| Environment | [environment](environment/README.md) | Local setup verified; cloud connectivity gate blocked |
+| Customer source | [customer-snapshot](customer-snapshot/README.md) | Reproducible 10,000-customer V1 snapshot and manifest |
+| Journey simulation | [acceptance](journey-simulation/acceptance.json) | Deterministic journey counts and checksums |
+| Kafka delivery | [acceptance](kafka-delivery/acceptance.json) | Offline validation; no live Registry or Avro evidence recorded |
+| Bronze ingestion | [bronze-ingestion](bronze-ingestion/README.md) | Owner-confirmed restart: 40 reported offsets matched, 30 → 50 rows |
+| Validation and quarantine | [validation](validation/README.md) | Owner-confirmed: 50 → 50 rows, and six deliveries as 4 valid and 2 quarantined |
 
-- [Day 5 acceptance](day-05/acceptance.json): deterministic journey counts and checksums; full outputs are generated under ignored `data/day-05/`.
+Original cloud reports stay in the Databricks Volume paths named in each record.
 
-- [Day 6 local acceptance](day-06/acceptance.json): offline validation; live Registry and Avro confirmation pending.
+## Earlier numbering
 
-- [Day 7 acceptance](day-07/README.md): user-confirmed normal stop/restart passed; 40 reported offsets matched, zero missing or duplicate raw keys, B=30 rows and C=50 rows. Original evidence remains in the Volume; see the index and [machine-readable record](day-07/acceptance.json).
+Records written before the repository was restructured refer to numbered days or steps. Their results are unchanged.
 
-- [Step 8 core acceptance](step-08/acceptance.json): user-confirmed cloud normal coverage/restart (50 → 50) and six-message negative/boundary run (4 valid, 2 quarantined; restart 6 → 6). See the [evidence index and remaining checks](step-08/README.md). Raw evidence remains in the Volume; additional live cases are pending.
+| Number | Work item |
+|---|---|
+| 2 | Environment and connectivity |
+| 4 | Customer source data |
+| 5 | Journey simulation |
+| 6 | Kafka delivery |
+| 7 | Bronze ingestion (S01) |
+| 8 | Validation and quarantine (S02) |
+| 9 | Event deduplication (S03) |
+| 23 | Failure-recovery testing |

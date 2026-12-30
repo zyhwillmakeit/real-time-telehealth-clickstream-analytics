@@ -25,6 +25,7 @@ if not (root / "telehealth").is_dir():
     raise ValueError("Set repo_root to the workspace repository root")
 sys.path.insert(0, str(root))
 from telehealth.streaming.config import bind_checkpoint
+from telehealth.streaming.reconciliation import reconcile
 from telehealth.streaming.silver_events import (
     WATERMARK_DELAY,
     start_events,
@@ -54,24 +55,11 @@ print({"query_id": str(query.id), "run_id": str(query.runId), **metrics})
 # COMMAND ----------
 # MAGIC %md
 # MAGIC ## Reconcile against the pre-watermark source
-# MAGIC Run while S02 is stopped. `unexpected` and `duplicate_ids` must be 0. `missing`
-# MAGIC must be 0 unless `dropped_by_watermark` explains it: those events remain in the
-# MAGIC source and are repaired by reconciliation, not by resetting this checkpoint.
+# MAGIC Run while S02 is stopped. `PASS` means every valid event is stored once. `REVIEW`
+# MAGIC means late events await repair or an event ID was reused with new content: the
+# MAGIC events remain in the source, so never reset this checkpoint to recover them.
 # COMMAND ----------
-result = spark.sql(f"""
-    WITH expected AS (
-        SELECT DISTINCT get_json_object(event_json, '$.event_id') AS event_id
-        FROM {source} WHERE route = 'valid')
-    SELECT
-        (SELECT count(*) FROM {source} WHERE route = 'valid') AS valid_deliveries,
-        (SELECT count(*) FROM expected) AS expected_events,
-        (SELECT count(*) FROM {target}) AS stored_events,
-        (SELECT count(*) FROM expected LEFT ANTI JOIN {target} USING (event_id)) AS missing,
-        (SELECT count(*) FROM {target} LEFT ANTI JOIN expected USING (event_id)) AS unexpected,
-        (SELECT count(*) - count(DISTINCT event_id) FROM {target}) AS duplicate_ids
-""").first().asDict()
+result = reconcile(spark.read.table(source), spark.read.table(target))
 print(result)
-if result["unexpected"] or result["duplicate_ids"]:
+if result["status"] == "FAILED":
     raise ValueError("Event reconciliation failed; keep the checkpoint and investigate")
-if result["missing"]:
-    print("REVIEW: compare missing with dropped_by_watermark across all runs")

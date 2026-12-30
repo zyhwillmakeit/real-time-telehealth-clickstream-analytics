@@ -33,8 +33,8 @@ Exit criterion: a deterministic fixture reconciles end to end to unique events a
 |---|---|
 | S02 parsing, validation and multi-reason quarantine | Core complete; tombstone, unknown-schema and post-restart input checks pending, see [evidence](evidence/validation/README.md) |
 | S03 watermark, event-ID deduplication and insert-only merge | Acceptance pending; see [event deduplication](docs/guides/event-deduplication.md) |
-| Controlled arrival order around the watermark and first reconciliation comparison | Planned, next |
-| Customer snapshot validation, Type 1 merge, tombstones and 30-minute schedule | Planned |
+| Controlled arrival order around the watermark and first reconciliation comparison | Acceptance pending; see [reconciliation](docs/guides/event-deduplication.md#reconciliation) |
+| Customer snapshot validation, Type 1 merge, tombstones and 30-minute schedule | Planned, next |
 | Versioned left enrichment with anonymous and `customer_not_found` outcomes | Planned |
 | Missing-customer repair and idempotent recovery after partial multi-table writes | Planned |
 | End-to-end reconciliation of a deterministic fixture | Planned |

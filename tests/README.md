@@ -14,6 +14,6 @@ Planned work adds integration, reconciliation, schema-evolution, failure-recover
 
 `test_bronze.py` checks configuration boundaries, JAAS escaping, missing/duplicate Kafka coordinates and producer-report integrity. It does not simulate or certify Spark/Delta runtime recovery.
 
-`test_silver_events.py` runs the S03 stream on real local Spark and Delta. It needs `requirements-spark-test.txt` and Java 17/21, and is skipped otherwise.
+`test_silver_events.py` and `test_reconciliation.py` run the S03 stream on real local Spark and Delta. They need `requirements-spark-test.txt` and Java 17/21, and are skipped otherwise.
 
 `test_event_validation.py` checks decoding, routing and Registry failure handling. `test_streaming_config.py` checks shared name, checkpoint and binding rules.

@@ -90,8 +90,8 @@ See [Metric contracts](docs/metrics.md) for formulas, the [V1 data contract](doc
 | Event contracts, customer source and journey simulator | Complete |
 | Kafka to Bronze ingestion (S01) | Accepted on Databricks for normal stop and restart |
 | Validation and quarantine (S02) | Core acceptance passed on Databricks; three live checks pending |
-| Watermark, deduplication and unique events (S03) | Implemented and tested locally; Databricks acceptance pending |
-| Customer dimension, enrichment and reconciliation | Planned |
+| Watermark, deduplication, unique events (S03) and reconciliation report | Implemented and tested locally; Databricks acceptance pending |
+| Customer dimension, enrichment and scheduled repair | Planned |
 | dbt facts, marts and dashboards | Planned |
 | Failure recovery, load tests and CI | Planned |
 

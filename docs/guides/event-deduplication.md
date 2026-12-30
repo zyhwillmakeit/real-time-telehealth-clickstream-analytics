@@ -29,9 +29,12 @@ it, so this is a pipeline defect rather than bad customer data.
 
 ## Watermark behavior to expect
 
-- The watermark is the maximum `event_time` seen, minus 30 minutes, and applies from
-  the next batch. It never moves backwards and is kept in the checkpoint.
-- An event older than the watermark is omitted from `clickstream_events` even if it
+- The watermark is the maximum `event_time` seen, cut to milliseconds, minus 30
+  minutes. It applies from the next batch, never moves backwards and is kept in the
+  checkpoint.
+- An event exactly 30 minutes behind the maximum is dropped; one microsecond newer is
+  kept. Order inside one batch does not matter.
+- An event at or behind the watermark is omitted from `clickstream_events` even if it
   was never seen before. It stays in `classified_deliveries`. Running it through
   `merge_events` as a batch restores it; the scheduled repair job is planned.
 - **Fixed-date fixtures:** the simulator starts at 2026-09-12 by default. After one
@@ -46,6 +49,25 @@ it, so this is a pipeline defect rather than bad customer data.
 `dropped_by_watermark` is an engine counter for one run. Do not report it as the
 business late-delivery rate.
 
+## Reconciliation
+
+[`reconciliation.py`](../../telehealth/streaming/reconciliation.py) compares valid
+deliveries with stored events. It only reads, and the notebook runs it after S03.
+
+| Status | Meaning | Action |
+|---|---|---|
+| `PASS` | Every valid event is stored exactly once | None |
+| `REVIEW` | `missing_late` events were dropped by the watermark, or `conflicting_ids` reused an event ID with new content | Repair late events; investigate conflicts at the producer |
+| `FAILED` | `missing_unexplained`, `unexpected` or `duplicate_rows` is not zero | Keep the checkpoint and investigate |
+
+A missing event counts as late only if the watermark could have dropped it. The
+watermark is rebuilt from the newest stored event, so no checkpoint access is needed.
+A retry collected at a different `received_at` is not a conflict.
+
+Stop S02 and S03 first: a delivery that S03 has not read yet looks like a lost event.
+`missing_events` returns the rows to repair, and `merge_events` stores them. Running
+that on a schedule, with a fixed input boundary, is planned under milestone M5.
+
 ## What to do in Databricks
 
 1. Sync the repository and open the notebook on the cluster accepted for validation. Runtime 13.3 LTS
@@ -53,7 +75,7 @@ business late-delivery rate.
 2. Check the `source`, `target` and `checkpoint` widgets. Use a new checkpoint; never
    reuse S01 or S02.
 3. Stop S02, run the notebook, and save both printed results. Expect
-   `unexpected = 0`, `duplicate_ids = 0`, and `missing = 0` or fully explained.
+   status `PASS`, or `REVIEW` with only `missing_late` above zero.
 4. Run it again unchanged. The query ID must stay the same, the run ID must change,
    `input_rows` must be 0 and `stored_events` must not grow.
 5. Run it on the six-delivery boundary source with a separate target and checkpoint:
@@ -66,11 +88,12 @@ replay. Replay into the same table is safe because of the merge.
 
 ```bash
 pip install -r requirements.txt -r requirements-spark-test.txt
-python -m pytest -q tests/test_silver_events.py
+python -m pytest -q tests/test_silver_events.py tests/test_reconciliation.py
 ```
 
 Needs Java 17 or 21 and Maven Central access on first run; the tests are skipped if
 PySpark is absent. They cover duplicates within and across batches, restart,
 late-event omission and repair, replay from a new checkpoint, a crash between the
-merge and the checkpoint commit, mutation rejection, and unreadable rows. Controlled
-arrival order on both sides of the 30-minute boundary is the next work item.
+merge and the checkpoint commit, mutation rejection, and unreadable rows. Reconciliation
+tests cover both sides of the exact boundary, four arrival orders that converge after
+repair, and each failure status.

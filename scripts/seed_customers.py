@@ -10,11 +10,13 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from telehealth.customers import (
+    parse_utc_timestamp,
+    validate_customers,
+)
 from telehealth.simulator.customer_data import (
     build_manifest,
     generate_customers,
-    parse_utc_timestamp,
-    validate_customers,
     write_customer_csv,
     write_manifest,
 )

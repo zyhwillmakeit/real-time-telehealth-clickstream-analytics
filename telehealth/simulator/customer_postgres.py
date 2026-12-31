@@ -5,7 +5,9 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import Path
 
-from telehealth.simulator.customer_data import Customer
+from telehealth.customers import (
+    Customer,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DDL_PATH = PROJECT_ROOT / "contracts" / "sql" / "customer_master.sql"

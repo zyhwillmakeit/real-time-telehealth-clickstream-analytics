@@ -5,8 +5,10 @@ import json
 from pathlib import Path
 
 from telehealth.contracts import load_contract, validate_event
-from telehealth.simulator.customer_data import (
+from telehealth.customers import (
     parse_utc_timestamp,
+)
+from telehealth.simulator.customer_data import (
     read_customer_csv,
     sha256_file,
 )

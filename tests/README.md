@@ -17,3 +17,5 @@ Planned work adds integration, reconciliation, schema-evolution, failure-recover
 `test_silver_events.py` and `test_reconciliation.py` run the S03 stream on real local Spark and Delta. They need `requirements-spark-test.txt` and Java 17/21, and are skipped otherwise.
 
 `test_event_validation.py` checks decoding, routing and Registry failure handling. `test_streaming_config.py` checks shared name, checkpoint and binding rules.
+
+`test_customer_snapshot.py` runs B01 on local Spark. Its PostgreSQL tests also need `TEST_POSTGRES_DSN` for a disposable local server.

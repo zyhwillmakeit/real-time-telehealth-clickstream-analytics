@@ -7,7 +7,10 @@ from collections import Counter
 from pathlib import Path
 
 from telehealth.contracts import load_contract
-from telehealth.simulator.customer_data import read_customer_csv, sha256_file
+from telehealth.simulator.customer_data import (
+    read_customer_csv,
+    sha256_file,
+)
 from telehealth.simulator.delivery import encode_delivery, plan_deliveries
 from telehealth.simulator.kafka_delivery import (
     kafka_config,

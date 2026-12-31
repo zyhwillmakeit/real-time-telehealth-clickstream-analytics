@@ -5,8 +5,13 @@ import random
 from collections import Counter
 from datetime import timedelta
 
-from telehealth.simulator.customer_data import format_utc_timestamp as stamp
-from telehealth.simulator.customer_data import require_utc, validate_customers
+from telehealth.customers import (
+    format_utc_timestamp as stamp,
+)
+from telehealth.customers import (
+    require_utc,
+    validate_customers,
+)
 
 SCENARIOS = (
     "profile_abandoned",

@@ -64,6 +64,7 @@ flowchart TD
 |---|---|---|
 | `bronze.clickstream_raw` | Kafka delivery; topic + partition + offset | Append raw bytes, headers, key, schema ID, Kafka timestamp, and ingestion time |
 | `bronze.customer_snapshot` | Snapshot customer; snapshot_id + customer_id | Append only after extraction completes; publish only after snapshot checks pass |
+| `bronze.customer_snapshot_log` | One extraction attempt | Append published or rejected status with error codes and counts |
 | `silver.validated_deliveries` | Valid delivery; raw_record_id | Idempotent append, before watermarking; retains duplicates and very late valid data |
 | `silver.quarantine_events` | Invalid delivery and rule version; raw_record_id + rule_version | Idempotent append with raw reference and one or more error codes |
 | `silver.clickstream_events` | Unique immutable business event; event_id | Watermark-aware deduplication followed by insert-only merge |

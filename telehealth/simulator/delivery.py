@@ -9,7 +9,10 @@ from io import BytesIO
 from fastavro import schemaless_writer
 
 from telehealth.contracts import normalize_timestamps, validate_event
-from telehealth.simulator.customer_data import format_utc_timestamp, parse_utc_timestamp
+from telehealth.customers import (
+    format_utc_timestamp,
+    parse_utc_timestamp,
+)
 
 
 def plan_deliveries(

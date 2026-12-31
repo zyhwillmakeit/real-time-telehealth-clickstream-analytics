@@ -4,16 +4,18 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
-from telehealth.simulator.customer_data import (
+from telehealth.customers import (
     ACCOUNT_STATUSES,
     ACQUISITION_CHANNELS,
     MEMBERSHIP_PLANS,
     REGIONS,
+    validate_customers,
+)
+from telehealth.simulator.customer_data import (
     apply_deterministic_updates,
     generate_customers,
     read_customer_csv,
     sha256_file,
-    validate_customers,
     write_customer_csv,
 )
 from telehealth.simulator.customer_postgres import DDL_PATH, postgres_config

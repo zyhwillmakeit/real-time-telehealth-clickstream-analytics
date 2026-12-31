@@ -58,4 +58,4 @@ The live PostgreSQL load depends on the environment connectivity gate. Local gen
 
 ## Downstream boundary
 
-These scripts model the operational source. The customer snapshot pipeline will extract and publish complete source snapshots into Bronze, reject partial or invalid extracts, and merge only a validated snapshot into `silver.dim_customer_current`.
+These scripts model the operational source. The [customer snapshot job](customer-snapshot.md) extracts complete snapshots into Bronze, rejects partial or invalid extracts, and merges only a validated snapshot into `silver.dim_customer_current`.

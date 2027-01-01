@@ -35,8 +35,8 @@ Exit criterion: a deterministic fixture reconciles end to end to unique events a
 | S03 watermark, event-ID deduplication and insert-only merge | Acceptance pending; see [event deduplication](docs/guides/event-deduplication.md) |
 | Controlled arrival order around the watermark and first reconciliation comparison | Acceptance pending; see [reconciliation](docs/guides/event-deduplication.md#reconciliation) |
 | Customer snapshot validation, Type 1 merge, tombstones and 30-minute schedule | Acceptance pending; see [customer snapshot](docs/guides/customer-snapshot.md) |
-| Versioned left enrichment with anonymous and `customer_not_found` outcomes | Planned, next |
-| Missing-customer repair and idempotent recovery after partial multi-table writes | Planned |
+| Versioned left enrichment with anonymous and `customer_not_found` outcomes | Acceptance pending; see [customer enrichment](docs/guides/customer-enrichment.md) |
+| Missing-customer repair and idempotent recovery after partial multi-table writes | Planned, next |
 | End-to-end reconciliation of a deterministic fixture | Planned |
 
 ## M4 — Analytics

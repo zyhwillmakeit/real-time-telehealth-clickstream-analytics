@@ -19,3 +19,5 @@ Planned work adds integration, reconciliation, schema-evolution, failure-recover
 `test_event_validation.py` checks decoding, routing and Registry failure handling. `test_streaming_config.py` checks shared name, checkpoint and binding rules.
 
 `test_customer_snapshot.py` runs B01 on local Spark. Its PostgreSQL tests also need `TEST_POSTGRES_DSN` for a disposable local server.
+
+`test_enrichment.py` runs S04 on local Spark against customers published by B01.

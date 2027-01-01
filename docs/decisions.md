@@ -56,3 +56,9 @@ Both routing outcomes share `silver.classified_deliveries`, committed once per m
 Shared code lives in a single `telehealth` package at the repository root: `contracts`, `simulator` and `streaming`. Command-line scripts and notebooks depend on the package, never the reverse. It stays at the root rather than under `src/` because Databricks Git folders already make the repository root importable on Python workers.
 
 Tables, checkpoints, app IDs, Kafka topics and Volume directories created before the restructure keep their original names, such as `clickstream_raw_day07_check02`. A checkpoint is bound to its source, target and app ID, so renaming them would break restart or replay data.
+
+## ADR-010 — Enrichment as a separate stream
+
+**Status:** Accepted
+
+Customer enrichment runs as its own stream (S04) over `clickstream_events` instead of inside the S03 micro-batch. Writing two tables in one S03 batch would allow a partial write between them, and a late event repaired into `clickstream_events` would need a second, separate enrichment path. With a separate stream, every stored event is enriched once, and a missing customer snapshot stops enrichment without blocking deduplication. The cost is one more checkpoint to operate and the latency of one more micro-batch.

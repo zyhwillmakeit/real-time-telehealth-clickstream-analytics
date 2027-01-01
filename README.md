@@ -92,7 +92,8 @@ See [Metric contracts](docs/metrics.md) for formulas, the [V1 data contract](doc
 | Validation and quarantine (S02) | Core acceptance passed on Databricks; three live checks pending |
 | Watermark, deduplication, unique events (S03) and reconciliation report | Implemented and tested locally; Databricks acceptance pending |
 | Customer snapshot and current dimension (B01) | Implemented and tested locally; Databricks acceptance pending |
-| Customer enrichment and scheduled repair | Planned |
+| Customer enrichment (S04) | Implemented and tested locally; Databricks acceptance pending |
+| Missing-customer and scheduled late-event repair | Planned |
 | dbt facts, marts and dashboards | Planned |
 | Failure recovery, load tests and CI | Planned |
 
@@ -133,7 +134,7 @@ telehealth/          Shared Python package
   contracts.py         Event contract loading and validation
   customers.py         Customer contract and validation
   simulator/           Customers, journeys, delivery faults and Kafka producer
-  streaming/           S01 ingestion, S02 validation, S03 unique events
+  streaming/           S01 ingestion, S02 validation, S03 unique events, S04 enrichment
   batch/               B01 customer snapshot
 scripts/             Command-line entry points
 notebooks/           Databricks job runners and acceptance notebooks
@@ -154,7 +155,7 @@ evidence/            Reviewed acceptance records and fixtures
 | Definitions | [Data contract](docs/data-contract.md), [metric contracts](docs/metrics.md) |
 | Source data | [Customer data](docs/guides/customer-data.md), [journey simulation](docs/guides/journey-simulation.md), [Kafka delivery](docs/guides/kafka-delivery.md) |
 | Customer dimension | [Customer snapshot](docs/guides/customer-snapshot.md) |
-| Streaming | [Bronze ingestion](docs/guides/bronze-ingestion.md), [validation and quarantine](docs/guides/validation-and-quarantine.md), [event deduplication](docs/guides/event-deduplication.md) |
+| Streaming | [Bronze ingestion](docs/guides/bronze-ingestion.md), [validation and quarantine](docs/guides/validation-and-quarantine.md), [event deduplication](docs/guides/event-deduplication.md), [customer enrichment](docs/guides/customer-enrichment.md) |
 | Acceptance | [Validation boundary test](docs/guides/validation-boundary-test.md), [notebooks](notebooks/README.md), [evidence](evidence/README.md) |
 
 ## Safety and privacy

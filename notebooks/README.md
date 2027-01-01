@@ -7,6 +7,7 @@ Databricks source notebooks. Import the repository as a Git folder so the siblin
 | `ingest_bronze.py` | Job runner | S01: Kafka to Bronze, once or continuously |
 | `validate_deliveries.py` | Job runner | S02: decode, validate and quarantine |
 | `deduplicate_events.py` | Job runner | S03: unique events, followed by a reconciliation query |
+| `enrich_events.py` | Job runner | S04: customer context for unique events, followed by a coverage check |
 | `ingest_customers.py` | Job runner | B01: check and publish the current customer snapshot |
 | `kafka_avro_roundtrip_check.py` | Check | Decode one acknowledged Kafka record and compare its event ID |
 | `bronze_ingestion_acceptance.py` | Acceptance | Staged A/B/C restart test; the default `REVIEW` stage only reads saved evidence |

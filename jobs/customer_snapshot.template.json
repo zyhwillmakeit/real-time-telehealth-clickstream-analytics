@@ -1,0 +1,27 @@
+{
+  "name": "telehealth-b01-customer-snapshot",
+  "max_concurrent_runs": 1,
+  "schedule": {
+    "quartz_cron_expression": "0 7/30 * * * ?",
+    "timezone_id": "UTC",
+    "pause_status": "PAUSED"
+  },
+  "tasks": [{
+    "task_key": "b01_customer_snapshot",
+    "existing_cluster_id": "REPLACE_WITH_TESTED_CLASSIC_CLUSTER_ID",
+    "libraries": [{"pypi": {"package": "psycopg[binary]==3.3.5"}}],
+    "timeout_seconds": 1200,
+    "max_retries": 1,
+    "min_retry_interval_millis": 60000,
+    "notebook_task": {
+      "notebook_path": "/Workspace/REPLACE_WITH_REPO/notebooks/ingest_customers",
+      "source": "WORKSPACE",
+      "base_parameters": {
+        "history": "telehealth_dev.bronze.customer_snapshot",
+        "log": "telehealth_dev.bronze.customer_snapshot_log",
+        "dimension": "telehealth_dev.silver.dim_customer_current",
+        "secret_scope": "REPLACE_WITH_SCOPE"
+      }
+    }
+  }]
+}

@@ -1,4 +1,4 @@
-"""Run redacted, read-only connectivity checks for the Day 2 environment gate."""
+"""Run redacted, read-only connectivity checks for the environment gate."""
 
 from __future__ import annotations
 

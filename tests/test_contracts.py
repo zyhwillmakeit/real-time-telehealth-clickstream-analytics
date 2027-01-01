@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from scripts.validate_contracts import (
+from telehealth.contracts import (
     INVALID_FIXTURES,
     VALID_FIXTURES,
     load_contract,

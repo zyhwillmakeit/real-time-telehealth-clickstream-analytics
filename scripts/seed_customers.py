@@ -10,20 +10,22 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from generator.customer_data import (
-    build_manifest,
-    generate_customers,
+from telehealth.customers import (
     parse_utc_timestamp,
     validate_customers,
+)
+from telehealth.simulator.customer_data import (
+    build_manifest,
+    generate_customers,
     write_customer_csv,
     write_manifest,
 )
-from generator.customer_postgres import load_customer_snapshot
+from telehealth.simulator.customer_postgres import load_customer_snapshot
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_OUTPUT = PROJECT_ROOT / "evidence" / "day-04" / "customer_snapshot_v1.csv"
+DEFAULT_OUTPUT = PROJECT_ROOT / "evidence" / "customer-snapshot" / "customer_snapshot_v1.csv"
 DEFAULT_MANIFEST = (
-    PROJECT_ROOT / "evidence" / "day-04" / "customer_snapshot_v1.manifest.json"
+    PROJECT_ROOT / "evidence" / "customer-snapshot" / "customer_snapshot_v1.manifest.json"
 )
 
 

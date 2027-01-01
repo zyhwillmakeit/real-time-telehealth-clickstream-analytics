@@ -15,7 +15,7 @@ flowchart TD
 
     VD --> S03[S03 Watermark and deduplicate]
     S03 --> CE[(silver.clickstream_events)]
-    S03 --> J[Customer enrichment]
+    CE --> J[S04 Customer enrichment]
 
     PG[(PostgreSQL)] --> B01[B01 Customer snapshot]
     B01 --> BC[(bronze.customer_snapshot)]
@@ -36,6 +36,7 @@ flowchart TD
     S01 -.-> OPS[(Operations metrics)]
     S02 -.-> OPS
     S03 -.-> OPS
+    J -.-> OPS
     B01 -.-> OPS
     B02 -.-> OPS
     B03 -.-> OPS
@@ -64,6 +65,7 @@ flowchart TD
 |---|---|---|
 | `bronze.clickstream_raw` | Kafka delivery; topic + partition + offset | Append raw bytes, headers, key, schema ID, Kafka timestamp, and ingestion time |
 | `bronze.customer_snapshot` | Snapshot customer; snapshot_id + customer_id | Append only after extraction completes; publish only after snapshot checks pass |
+| `bronze.customer_snapshot_log` | One extraction attempt | Append published or rejected status with error codes and counts |
 | `silver.validated_deliveries` | Valid delivery; raw_record_id | Idempotent append, before watermarking; retains duplicates and very late valid data |
 | `silver.quarantine_events` | Invalid delivery and rule version; raw_record_id + rule_version | Idempotent append with raw reference and one or more error codes |
 | `silver.clickstream_events` | Unique immutable business event; event_id | Watermark-aware deduplication followed by insert-only merge |
@@ -93,11 +95,15 @@ Reads Kafka in roughly 10-second micro-batches and writes raw deliveries to Bron
 
 Reads Bronze as a stream, resolves schema ID, decodes Avro, and evaluates common and event-specific rules. Events whose `event_time` is over five minutes in the future are quarantined before watermarking to prevent an invalid timestamp from advancing streaming state. Dependency outages fail and retry the job; they are not mislabeled as invalid customer records.
 
-### S03 — clean and enrich
+### S03 — unique events
 
-Reads valid deliveries, applies a 30-minute event-time watermark, and deduplicates by event ID. Each micro-batch selects one published customer snapshot, records its ID, and performs a left join. Anonymous events and `customer_not_found` events remain in the data.
+Reads valid deliveries, applies a 30-minute event-time watermark, and deduplicates by event ID.
 
 Watermark deduplication bounds state but does not guarantee that every record outside the threshold appears in a separate output. Reconciliation compares the durable pre-watermark delivery table with unique-event output to find late omissions.
+
+### S04 — enrich
+
+Reads unique events as a stream. Each micro-batch selects one published customer snapshot, records its ID, and performs a left join. Anonymous events and `customer_not_found` events remain in the data.
 
 Each query has an independent checkpoint. Compatible restarts reuse it. Changes to a state key or state schema require a versioned query generation, a new checkpoint, and controlled replay.
 
@@ -113,13 +119,13 @@ This design does not claim exact customer attributes as of `event_time`. A futur
 
 The daily reconciliation job scans recent ingestion time, not only recent event dates. It compares valid deliveries and raw evidence with durable unique events, restores valid events missed by the real-time watermark, repairs customer misses, identifies conflicting payloads for the same event ID, and sends affected journey and appointment IDs to dbt.
 
-Repair and S03 writes to the same targets are coordinated so only one writer mutates each target at a time. Re-running the same `replay_id` is idempotent. Full historical replay first writes to an isolated replay schema, is reconciled, and is promoted only after review.
+Repair writes and S03 or S04 writes to the same targets are coordinated so only one writer mutates each target at a time. Re-running the same `replay_id` is idempotent. Full historical replay first writes to an isolated replay schema, is reconciled, and is promoted only after review.
 
 ## Orchestration
 
 | Job | Initial cadence | Dependency and publish rule |
 |---|---|---|
-| S01–S03 | Long-running micro-batch streams | Independent checkpoints; health checked approximately every minute |
+| S01–S04 | Long-running micro-batch streams | Independent checkpoints; health checked approximately every minute |
 | B01 customer snapshot | Every 30 minutes | Validate complete snapshot before publication |
 | B02 dbt analytics | Attempt every 2 minutes without overlap | Facts → marts → critical tests → publish marker → dashboard refresh |
 | B03 reconciliation | Daily and manually parameterized | Establish source boundary → compare → repair → rebuild → report |
@@ -133,5 +139,5 @@ The dashboard displays `mart_as_of`, `customer_snapshot_at`, and last refresh ti
 - Kafka identities are separated by production and consumption needs.
 - Streaming code writes Bronze and Silver; dbt writes Gold; dashboards read published views.
 - Secrets are injected through managed secret storage or environment variables and never committed.
-- The selected runtime and connector versions are locked after Day 2 connectivity tests.
+- The selected runtime and connector versions are locked after the environment connectivity tests.
 

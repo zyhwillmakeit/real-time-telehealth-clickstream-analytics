@@ -1,7 +1,7 @@
 import pytest
 
-from pipelines.bronze_evidence import compare_keys, expected_keys
-from pipelines.bronze_kafka import BronzeConfig, jaas_config, reader_options
+from telehealth.streaming.bronze_evidence import compare_keys, expected_keys
+from telehealth.streaming.bronze_kafka import BronzeConfig, jaas_config, reader_options
 
 
 def config(**changes):

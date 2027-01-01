@@ -121,5 +121,5 @@ Violations become instrumentation or entity-integrity metrics rather than silent
 
 ## Schema evolution policy
 
-The Schema Registry subject will use `BACKWARD_TRANSITIVE` compatibility. V1 field names, meanings, and identifier semantics are stable. A future additive field must be nullable or have an Avro default. Producers do not emit a new schema version until the compatibility test passes and consumers capable of reading it are deployed. V2 implementation and mixed-version evidence remain a Day 24 task.
+The Schema Registry subject will use `BACKWARD_TRANSITIVE` compatibility. V1 field names, meanings, and identifier semantics are stable. A future additive field must be nullable or have an Avro default. Producers do not emit a new schema version until the compatibility test passes and consumers capable of reading it are deployed. V2 implementation and mixed-version evidence are planned under milestone M5.
 

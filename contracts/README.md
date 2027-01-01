@@ -20,8 +20,8 @@ Metric formulas remain in [`docs/metrics.md`](../docs/metrics.md). The event con
 The checked-in JSON examples use ISO-8601 timestamps for readability. The validator converts them to Avro `timestamp-micros` logical values before structural validation.
 
 ```bash
-.venv/bin/python scripts/validate_contracts.py
+.venv/bin/python -m telehealth.contracts
 .venv/bin/python -m pytest -q
 ```
 
-Day 8 streaming validation should call the same business validator instead of maintaining a second rule set.
+Streaming validation calls this same validator (`telehealth/contracts.py`); there is no second rule set.
